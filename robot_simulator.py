@@ -20,6 +20,18 @@ def circle_rect_collision(circle_x, circle_y, radius, rect):
   distance_y = circle_y - closest_y
   return (distance_x**2) + (distance_y**2) <= (radius**2)
 
+def distance_sensor(robot_x, robot_y, obstacles):
+    nearest_distance = 200
+    max_distance = 200
+    for obstacle in obstacles:
+        if (obstacle.top - 20 <= robot_y <= obstacle.bottom + 20
+                and obstacle.left - (robot_x + 20) < max_distance
+                and obstacle.left - (robot_x + 20) >= 0):
+            distance = obstacle.left - (robot_x + 20)
+            if distance < nearest_distance:
+                nearest_distance = distance
+    return nearest_distance
+
 running = True
 was_colliding = False
 while running:
@@ -53,13 +65,15 @@ while running:
         robot_x, robot_y = previous_x, previous_y
     else:
         was_colliding = False
+    sensor_distance = distance_sensor(robot_x, robot_y, obstacles)
     screen.fill((255, 255, 255))
     pygame.draw.circle(screen, (0, 0, 255), (robot_x, robot_y), 20)
     for obstacle in obstacles:
         pygame.draw.rect(screen, (255, 0, 0), obstacle)
     text = font.render(f"Collisions: {collision_count}", True, (0, 0, 0))
     screen.blit(text, (10, 10))
-
+    sensor_text = font.render(f"Sensor Distance: {sensor_distance}", True, (0, 0, 0))
+    screen.blit(sensor_text, (10, 50))
     pygame.display.flip()
     clock.tick(60)
 pygame.quit()
